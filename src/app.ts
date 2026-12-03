@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { coriolisParameter, geostrophicTilt, lineBed, type SolverParams } from './core/solver';
 import { sampleSeries } from './core/timeseries';
-import { bedShearField } from './core/derived';
+import { arrivedDepth, bedShearField } from './core/derived';
 import { initialDepth, sectionCells } from './core/geometry';
 import { fillDepressions } from './core/hydro';
 import { BASEMAPS, loadBasemap } from './data/basemap';
@@ -750,8 +750,10 @@ export class App {
         this.waterLayer.update(new Float32Array(n), null, null, t.z);
         this.particles.setField(new Float32Array(n), new Float32Array(n), new Float32Array(n), 1);
       } else {
-        this.waterLayer.update(e.maxH, null, null, t.z);
-        const aux = mode === 'maxDepth' ? e.maxH : mode === 'maxSpeed' ? e.maxV : mode === 'maxHazard' ? e.maxHaz : e.arrival;
+        // the arrival map only covers cells the flood arrived in (docs/ALGORITHMS.md §10)
+        this.arrivedBuf = mode === 'arrival' ? arrivedDepth(e.maxH, e.arrival, this.arrivedBuf ?? undefined) : this.arrivedBuf;
+        this.waterLayer.update(mode === 'arrival' ? this.arrivedBuf! : e.maxH, null, null, t.z);
+        const aux =mode === 'maxDepth' ? e.maxH : mode === 'maxSpeed' ? e.maxV : mode === 'maxHazard' ? e.maxHaz : e.arrival;
         this.waterLayer.setAux(aux, mode === 'arrival' ? 1 / 60 : 1);
         this.particles.setField(new Float32Array(n), new Float32Array(n), new Float32Array(n), 1);
       }
@@ -770,6 +772,7 @@ export class App {
     }
   }
 
+  private arrivedBuf: Float32Array | null = null;
   private shearBuf: Float32Array | null = null;
   /** Bed shear stress (Pa) of a state, with the model Manning field and the water density (§6.3). */
   shearField(s: { h: Float32Array; u: Float32Array; v: Float32Array }): Float32Array {

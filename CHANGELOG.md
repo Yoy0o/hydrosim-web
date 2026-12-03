@@ -26,6 +26,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); versions follow
 - Second-order scheme: implicit friction is applied inside each Heun stage, so uniform flow is an exact fixed point
   (previously ~1 % steady discharge error).
 - Switching to a derived colour mode while paused now uploads the field immediately.
+- Arrival-time map: cells whose maximum depth lay between the display threshold and the arrival depth were never given
+  an arrival time, yet were drawn — as "arrived at 0 min", the first colour of the scale (6 % of the drawn cells in the
+  river-valley case, the outermost fringe of the flood). The map now covers only cells the flood arrived in, and the
+  half-cell shoreline fringe takes its colour from the wet neighbours instead of the dry cell's own no-data value
+  (also affects the bed-shear and other envelope maps). Envelope definitions are documented in `docs/ALGORITHMS.md` §10.
 
 ## [0.1.0]
 

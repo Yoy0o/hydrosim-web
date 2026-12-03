@@ -25,9 +25,11 @@ varying vec3 vNormalV;
 varying vec3 vViewPos;
 varying vec2 vXZ;
 
+ivec2 C(ivec2 c) {
+  return clamp(c, ivec2(0), ivec2(uGrid) - 1);
+}
 vec4 S(ivec2 c) {
-  c = clamp(c, ivec2(0), ivec2(uGrid) - 1);
-  return texelFetch(uState, c, 0);
+  return texelFetch(uState, C(c), 0);
 }
 
 void main() {
@@ -37,22 +39,29 @@ void main() {
   float y;
   float depth;
   float hide = 0.0;
+  float aux = texelFetch(uAux, c, 0).r;
   bool wet = s.r >= uShowDepth;
   if (wet) {
     y = s.a;
     depth = s.r;
   } else {
     float sum = 0.0;
+    float auxSum = 0.0;
     float cnt = 0.0;
     for (int dj = -1; dj <= 1; dj++) {
       for (int di = -1; di <= 1; di++) {
         if (di == 0 && dj == 0) continue;
-        vec4 n = S(c + ivec2(di, dj));
-        if (n.r >= uShowDepth) { sum += n.a; cnt += 1.0; }
+        ivec2 nc = C(c + ivec2(di, dj));
+        vec4 n = texelFetch(uState, nc, 0);
+        if (n.r >= uShowDepth) { sum += n.a; auxSum += texelFetch(uAux, nc, 0).r; cnt += 1.0; }
       }
     }
     if (cnt > 0.0) {
       y = min(sum / cnt, zb - 0.002);
+      // the shoreline fringe continues its wet neighbours: their surface, and their value too —
+      // a dry cell's own auxiliary value is not data (arrival time -1, zero shear) and would
+      // bleed into the fringe as the bottom of the colour scale
+      aux = auxSum / cnt;
     } else {
       y = zb - 1.0;
       hide = 1.0;
@@ -75,7 +84,7 @@ void main() {
   vDepth = depth;
   vVel = s.gb;
   vWse = y;
-  vAux = texelFetch(uAux, c, 0).r;
+  vAux = aux;
   vHide = hide;
   vXZ = position.xz;
   vec4 mv = modelViewMatrix * vec4(position.x, y, position.z, 1.0);
