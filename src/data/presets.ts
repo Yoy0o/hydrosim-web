@@ -24,6 +24,13 @@ import {
 import { loadBundledDEM } from './terrarium';
 import { fillDepressions } from '../core/hydro';
 
+/** Description of a built-in case, looked up by id so that inserting a case cannot shift the others' texts. */
+function presetDescription(id: string): string {
+  const preset = PRESETS.find((p) => p.id === id);
+  if (!preset) throw new Error(`unknown built-in case: ${id}`);
+  return preset.description;
+}
+
 export function defaultView(): ViewSettings {
   return {
     exaggeration: 1.5,
@@ -145,7 +152,7 @@ export const PRESETS: PresetInfo[] = [
       const terrain = partialDamBreakTerrain();
       const scenario: Scenario = {
         name: '非对称局部溃坝',
-        description: PRESETS[0].description,
+        description: presetDescription('partial-dam-break'),
         manning: 0,
         boundaries: { ...allWalls(), east: { type: 'open' } },
         initial: {
@@ -179,7 +186,7 @@ export const PRESETS: PresetInfo[] = [
       const terrain = threeHumpsTerrain();
       const scenario: Scenario = {
         name: '三驼峰溃坝',
-        description: PRESETS[1].description,
+        description: presetDescription('three-humps'),
         manning: 0.018,
         boundaries: allWalls(),
         initial: { baseLevel: null, regions: [{ id: uid('r'), name: '坝前水体', polygon: [[0, 0], [16, 0], [16, 30], [0, 30]], level: 1.875 }] },
@@ -221,7 +228,7 @@ export const PRESETS: PresetInfo[] = [
       const T = thackerPeriod(D0, a);
       const scenario: Scenario = {
         name: 'Thacker 抛物面盆地',
-        description: PRESETS[2].description,
+        description: presetDescription('thacker'),
         manning: 0,
         boundaries: allWalls(),
         initial: { baseLevel: null, regions: [] },
@@ -249,7 +256,7 @@ export const PRESETS: PresetInfo[] = [
       const sx = 40;
       const scenario: Scenario = {
         name: '河谷洪水演进',
-        description: PRESETS[3].description,
+        description: presetDescription('river-valley'),
         manning: 0.035,
         boundaries: { west: { type: 'wall' }, east: { type: 'open' }, south: { type: 'wall' }, north: { type: 'wall' } },
         initial: { baseLevel: null, regions: [] },
@@ -326,7 +333,7 @@ export const PRESETS: PresetInfo[] = [
       const sx = 40;
       const scenario: Scenario = {
         name: '城镇圩区防洪调度',
-        description: PRESETS.find((p) => p.id === 'flood-defense')!.description,
+        description: presetDescription('flood-defense'),
         manning: 0.045,
         boundaries: { west: { type: 'wall' }, east: { type: 'open' }, south: { type: 'wall' }, north: { type: 'wall' } },
         initial: { baseLevel: null, regions: [] },
@@ -384,7 +391,7 @@ export const PRESETS: PresetInfo[] = [
       const ocean = { type: 'ocean', mean: 0, amplitude: 0, period: 12.42 * 3600, phase: 0, u: U, v: 0 } as const;
       const scenario: Scenario = {
         name: '海底地形中的洋流',
-        description: PRESETS.find((p) => p.id === 'ocean-currents')!.description,
+        description: presetDescription('ocean-currents'),
         manning: 0.022,
         boundaries: { west: { ...ocean }, east: { ...ocean }, south: { type: 'wall' }, north: { type: 'wall' } },
         initial: { baseLevel: 0, regions: [], velocity: { u: U, v: 0 } },
@@ -419,7 +426,7 @@ export const PRESETS: PresetInfo[] = [
       const surge: [number, number][] = [[0, 0.5], [1800, 0.9], [3600, 2.0], [5400, 3.4], [6300, 3.8], [7200, 3.3], [9000, 1.6], [10800, 0.8]];
       const scenario: Scenario = {
         name: '风暴潮漫滩',
-        description: PRESETS[4].description,
+        description: presetDescription('coastal-surge'),
         manning: 0.03,
         boundaries: { west: { type: 'wall' }, east: { type: 'wall' }, south: { type: 'level', series: surge }, north: { type: 'wall' } },
         initial: { baseLevel: 0.5, regions: [] },
@@ -459,7 +466,7 @@ export const PRESETS: PresetInfo[] = [
       const [s1x2, s1y2] = L(6.770, 43.4944);
       const scenario: Scenario = {
         name: 'Malpasset 溃坝',
-        description: PRESETS[5].description,
+        description: presetDescription('malpasset'),
         manning: 0.033,
         boundaries: { west: { type: 'open' }, east: { type: 'open' }, south: { type: 'level', series: [[0, 0]] }, north: { type: 'wall' } },
         initial: { baseLevel: 0, regions: [{ id: uid('r'), name: 'Malpasset 水库', polygon: reservoir, level: 100 }] },
@@ -509,7 +516,7 @@ export const PRESETS: PresetInfo[] = [
       const duration = 36 * 3600;
       const scenario: Scenario = {
         name: 'Ahr 河谷洪水 2021',
-        description: PRESETS[6].description,
+        description: presetDescription('ahr-2021'),
         manning: 0.04,
         boundaries: { west: { type: 'wall' }, east: { type: 'open' }, south: { type: 'wall' }, north: { type: 'wall' } },
         initial: { baseLevel: null, regions: [] },
