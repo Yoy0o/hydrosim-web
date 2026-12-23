@@ -2,6 +2,8 @@
 
 **A browser-based 2D shallow-water hydrodynamic simulator — terrain to 3D results, with no install and no server.**
 
+**[▶ Live demo](https://yoy0o.github.io/hydrosim-web/)** — runs in the browser, nothing to install (the interface is in Chinese for now)
+
 [English](README.md) · [简体中文](README.zh-CN.md)
 
 ![CI](https://github.com/Yoy0o/hydrosim-web/actions/workflows/ci.yml/badge.svg)
@@ -96,6 +98,10 @@ thread: 14 cases covering well-balancedness, dam breaks vs. Ritter/Stoker, mass 
 normal depth, Thacker's basin, inertial oscillation, geostrophic balance, wind setup, open-sea boundary radiation and
 inflow, culvert discharge and CPU/GPU parity, each with its metrics, thresholds and an analytical-vs-numerical plot.
 `npm test` runs the same cases with the same thresholds ([tests/verify.test.ts](tests/verify.test.ts)).
+
+`npm test` also runs Test 4 of the UK Environment Agency 2D benchmarks (flood wave over a flat floodplain) on a coarse
+20 m grid; `npm run bench:ea4` runs it on the standard 5 m grid (several minutes). Both compare with published
+LISFLOOD-FP 8.0 results ([tests/ea-test4.test.ts](tests/ea-test4.test.ts)).
 
 ## Built-in cases
 

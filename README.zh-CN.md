@@ -1,5 +1,7 @@
 # HydroSim Web · 二维水动力仿真平台
 
+**[▶ 在线演示](https://yoy0o.github.io/hydrosim-web/)** — 浏览器直接运行，无需安装
+
 [English](README.md) · [简体中文](README.zh-CN.md)
 
 ![CI](https://github.com/Yoy0o/hydrosim-web/actions/workflows/ci.yml/badge.svg)
@@ -100,6 +102,9 @@ WebGPU 引擎验证/基准页：开发模式下打开 <http://127.0.0.1:5173/gpu
 "帮助 → 算法核验"在后台线程运行 14 个核验算例（静水和谐、Ritter/Stoker 溃坝、质量守恒、降雨产流、曼宁正常水深、Thacker 盆地、
 惯性振荡、地转平衡、风壅水、外海边界无反射与入流、涵洞孔口公式、CPU/GPU 一致性），显示指标、阈值、结论和数值解与解析解的对比曲线。
 `npm test` 使用同一套算例与阈值（[tests/verify.test.ts](tests/verify.test.ts)）。
+
+`npm test` 还会在 20 m 粗网格上运行英国环境署二维基准第 4 题（平坦洪泛区漫流）；`npm run bench:ea4` 在标准的 5 m 网格上运行（需数分钟）。
+两者都与已发表的 LISFLOOD-FP 8.0 结果对比（[tests/ea-test4.test.ts](tests/ea-test4.test.ts)）。
 
 ## 内置算例
 

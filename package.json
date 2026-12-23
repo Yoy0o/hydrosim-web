@@ -31,6 +31,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "bench:ea4": "vitest run tests/ea-test4.test.ts --mode ea4-full",
     "typecheck": "tsc --noEmit",
     "fetch-dem": "node scripts/fetch-dem.mjs"
   },

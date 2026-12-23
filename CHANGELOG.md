@@ -19,8 +19,13 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); versions follow
 - Uniform initial current (geostrophically balanced surface when rotation is on).
 - Bed shear stress output (colour mode, hover read-out, ASCII export).
 - Built-in case "海底地形中的洋流": ocean current past a seamount, island and ridge with a saddle.
+- UK Environment Agency 2D benchmark Test 4, compared with LISFLOOD-FP 8.0 (`tests/ea-test4.test.ts`): 20 m grid in
+  `npm test`, 5 m grid with `npm run bench:ea4`.
+- Live demo link in both READMEs.
 
 ### Fixed
+- Built-in cases "coastal-surge", "malpasset" and "ahr-2021" loaded with another case's description; descriptions are
+  now looked up by case id.
 - Free-outflow boundary on sloping beds: ghost cells continued the bed flat and acted as a pool, building an M1 backwater
   upstream (+79 % outlet depth in a 0.1 % channel). Ghost beds now continue the downhill slope (normal-depth assumption).
 - Second-order scheme: implicit friction is applied inside each Heun stage, so uniform flow is an exact fixed point
